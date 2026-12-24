@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مُتجدِّد — متتبّع اشتراكات وتجديدات</title>
+<meta name="description" content="سجّل اشتراكاتك واعرف تكلفتها الشهرية والسنوية، وإمتى بيتجدد كل واحد. بلا حساب، بلا ربط بنكي، بلا إعلانات، ويعمل بدون إنترنت.">
+<meta name="theme-color" content="#46306b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <img src="icon.svg" alt="" width="36" height="36">
+  <div><h1>مُتجدِّد</h1><p class="tag">اشتراكاتك وتجديداتها</p></div>
+</header>
+<main>
+  <p class="note" role="note"><b>إنت اللي بتدخل الاشتراكات بإيدك.</b> مفيش ربط بحسابك البنكي ولا تسجيل دخول — الأرقام اللي بتكتبها هي اللي بتتحسب، والتطبيق على جهازك بس. <b>وممنوع تدخل بيانات دفع</b> (رقم كارت أو CVV أو رقم حساب): التطبيق بيرفضها، لأنه مش مؤمّن لحفظ أسرار مالية.</p>
+
+  <section class="card form-card">
+    <h2>اشتراك جديد</h2>
+    <form id="form" autocomplete="off">
+      <div class="grid">
+        <label class="field">اسم الاشتراك
+          <input id="name" maxlength="40" placeholder="مثال: نتفليكس">
+        </label>
+        <label class="field">المبلغ (جنيه)
+          <input id="amount" inputmode="decimal" placeholder="١٦٥">
+        </label>
+        <label class="field">الدورة
+          <select id="cycle">
+            <option value="monthly">شهري</option>
+            <option value="yearly">سنوي</option>
+          </select>
+        </label>
+        <label class="field">التجديد الجاي
+          <input id="nextDate" type="date">
+        </label>
+      </div>
+      <label class="field">ملاحظة — اختياري
+        <input id="note" maxlength="60" placeholder="مثال: باقة العيلة">
+      </label>
+      <button class="primary" type="submit">ضيف الاشتراك</button>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+  </section>
+
+  <section class="card" id="stats" aria-live="polite"></section>
+
+  <section class="card">
+    <h2>الاشتراكات</h2>
+    <ul class="list" id="list"></ul>
+    <div class="actions"><button id="export" class="ghost" type="button">صدّر CSV</button></div>
+  </section>
+</main>
+<footer>
+  <a href="privacy.html">الخصوصية</a> · مُتجدِّد — كل حاجة على جهازك، مفيش سيرفر.
+</footer>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
