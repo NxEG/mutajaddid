@@ -123,9 +123,10 @@
   function daysInMonth(y, mo) { return new Date(y, mo, 0).getDate(); }
   function clampDay() {
     var y = +$('#dYear').value, mo = +$('#dMonth').value, dim = daysInMonth(y, mo), d = $('#dDay');
+    var saved = +d.value || 1;
     if (d.options.length > dim) { while (d.options.length > dim) d.remove(d.options.length - 1); }
     else { for (var i = d.options.length + 1; i <= dim; i++) d.appendChild(new Option(arNum(i), String(i))); }
-    if (+d.value > dim) d.value = String(dim);
+    d.value = String(Math.min(saved, dim));
   }
   function setNextDate(key) {
     var p = String(key || M.todayKey()).split('-');
