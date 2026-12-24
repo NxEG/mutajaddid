@@ -67,7 +67,7 @@
   $('#form').addEventListener('submit', function (ev) {
     ev.preventDefault(); showErr('');
     var amount = M.toEn($('#amount').value);
-    var f = { name: $('#name').value.trim(), note: $('#note').value.trim(), amount: amount === '' ? 0 : parseFloat(amount), nextDate: $('#nextDate').value };
+    var f = { name: $('#name').value.trim(), note: $('#note').value.trim(), amount: amount === '' ? 0 : parseFloat(amount), nextDate: readNextDate() };
     var errs = M.validate(f);
     if (errs.length) { showErr(errs[0]); return; }
     state.subs.push({ id: M.makeId(), name: f.name.slice(0, 40), amount: f.amount, cycle: $('#cycle').value, nextDate: f.nextDate, note: $('#note').value.trim().slice(0, 60), paused: false });
@@ -106,7 +106,39 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   });
 
-  $('#nextDate').value = M.todayKey();
+
+  // ---- منتقي تاريخ بأرقام عربية-هندية (التخزين ISO) ----
+  var ARD = '٠١٢٣٤٥٦٧٨٩';
+  var MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return ARD[+d]; }); }
+  function fillDateSelects() {
+    var d = $('#dDay'), m = $('#dMonth'), y = $('#dYear');
+    d.innerHTML = ''; m.innerHTML = ''; y.innerHTML = '';
+    for (var i = 1; i <= 31; i++) d.appendChild(new Option(arNum(i), String(i)));
+    for (var j = 0; j < 12; j++) m.appendChild(new Option(MONTHS[j], String(j + 1)));
+    var y0 = new Date().getFullYear();
+    for (var k = y0 - 1; k <= y0 + 6; k++) y.appendChild(new Option(arNum(k), String(k)));
+    d.addEventListener('change', clampDay); m.addEventListener('change', clampDay); y.addEventListener('change', clampDay);
+  }
+  function daysInMonth(y, mo) { return new Date(y, mo, 0).getDate(); }
+  function clampDay() {
+    var y = +$('#dYear').value, mo = +$('#dMonth').value, dim = daysInMonth(y, mo), d = $('#dDay');
+    if (d.options.length > dim) { while (d.options.length > dim) d.remove(d.options.length - 1); }
+    else { for (var i = d.options.length + 1; i <= dim; i++) d.appendChild(new Option(arNum(i), String(i))); }
+    if (+d.value > dim) d.value = String(dim);
+  }
+  function setNextDate(key) {
+    var p = String(key || M.todayKey()).split('-');
+    $('#dYear').value = String(+p[0]); $('#dMonth').value = String(+p[1]);
+    clampDay(); $('#dDay').value = String(+p[2]);
+  }
+  function readNextDate() {
+    var y = +$('#dYear').value, mo = +$('#dMonth').value, d = +$('#dDay').value;
+    var dim = daysInMonth(y, mo); if (d > dim) d = dim;
+    return M.dayKey(new Date(y, mo - 1, d));
+  }
+
+  fillDateSelects(); setNextDate(M.todayKey());
   render();
   if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 })();
